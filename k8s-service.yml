@@ -9,10 +9,10 @@ kind: Deployment
 # Metadatos del elemento
 metadata:
   # Nombre
-  name: calculadora-numeros
+  name: suma
   # Etiqueta del Deployment
   labels:
-    app: calculadora-numeros
+    app: suma
 # Especificaciones del elemento
 spec:
   replicas: 1
@@ -21,7 +21,7 @@ spec:
   selector:
     # En este caso va a seleccionar aquellos que coincidan con el nombre del deploy
     matchLabels:
-      app: calculadora-numeros
+      app: suma
   # En este elemento definimos la politica de actualizacion del despliegue
   # No esta al alcance de este laboratorio, pero invitamos al lector a consultar mas sobre
   # tecnicas de actualización de despliegues como Rolling Update y Blue/Green
@@ -35,15 +35,15 @@ spec:
     metadata:
       labels:
         # Esta es la etiqueta que se le asigna al pod, debe ser igual al selector (linea 24)
-        app: calculadora-numeros
+        app: suma
     spec:
       # Declaracion de contenedores
       # name: Nombre del contenedor
       # image: Nombre de la imagen, por defecto buscara en Docker Hub o en el repositorio privado
       #        configurado en K8s
       containers:
-        - name: calculadora-numeros
-          image: us-central1-docker.pkg.dev/calculadora-cloud-native-2022/uniandes-misw-native-calculadora-app/calculadora-numeros:2.0
+        - name: suma
+          image: <IMAGE-URI>
           resources:
             requests:
               memory: "64Mi"
@@ -53,18 +53,8 @@ spec:
               cpu: "500m"
           ports:
             - containerPort: 4000
-          env:
-            - name: "SQLALCHEMY_DATABASE_URI"
-              valueFrom:
-                secretKeyRef:
-                  name: appsecrets 
-                  key: uri
           # Realizar pull siempre a la imagen
           imagePullPolicy: Always
-      volumes:
-        - name: appsecrets-volume
-          secret:
-            secretName: appsecrets
 
 # Vamos a especificar el balanceador de carga en este mismo archivo
 # para ello vamos a crear otro documento separado, esto se hace con el operador "---"
@@ -72,11 +62,11 @@ spec:
 kind: Service
 apiVersion: v1
 metadata:
-  name: calculadora-numeros
+  name: servicio-suma
 spec:
   type: LoadBalancer
   selector:
-    app: calculadora-numeros
+    app: suma
   # Declaracion y redireccion del trafico por los puertos
   # En este caso, estamos ocupando el puerto 80 para la conexión HTTP
   # y lo estamos redirigiendo al 3000 de la red virtual del pod
