@@ -5,12 +5,14 @@ from os import environ
 from model.model import Number, db
 import os
 
+
 def create_app(config_name):
     app = Flask(__name__)
     app.config['SQLALCHEMY_DATABASE_URI'] =  os.getenv('SQLALCHEMY_DATABASE_URI') if environ.get('SQLALCHEMY_DATABASE_URI') != 'default' else 'sqlite:///conversion_system.db'
     app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
     app.config['PROPAGATE_EXCEPTION'] = True
     return app
+
 
 app = create_app('default')
 app_context = app.app_context()
@@ -19,6 +21,7 @@ app.debug = True
 db.init_app(app)
 db.create_all()
 
+
 @app.route('/guardar_numero',methods = ['POST'])
 def SaveNumber():
     number = request.json["num_1"]
@@ -26,6 +29,7 @@ def SaveNumber():
     db.session.add(new_number)
     db.session.commit()
     return {"mensaje": f"numero {new_number.value} guardado correctamente."}
+
 
 @app.route('/ultimo_numero',methods = ['GET'])
 def GetNumber():
